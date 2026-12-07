@@ -68,9 +68,28 @@ EXPO_PUBLIC_API_URL=http://<your-laptop-LAN-IP>:8000 npx expo start
 npm test && npx tsc --noEmit
 ```
 
-Expo Go runs most of the app. Remote push notifications need a development build
-(`npx eas-cli@latest build --profile development`), because Expo Go on Android does not
-support them. See `docs/mobile.md`.
+Expo Go runs most of the app. Remote push notifications need a development build,
+because Expo Go on Android does not support them. Build one locally on the Android
+emulator with `npx expo run:android` (SDK setup in `docs/mobile.md`), or in the cloud
+with `npx eas-cli@latest build --profile development`.
+
+## What is not in the repo
+
+The repo holds source, config and lockfiles only (about 2 MB). Everything else is
+generated or downloaded, ignored by `.gitignore`, and rebuilt with one command:
+
+| Not committed | Size locally | Recreate with |
+| --- | --- | --- |
+| `mobile/node_modules/` | ~2.4 GB | `cd mobile && npm ci` (exact versions from `package-lock.json`) |
+| `mobile/android/`, `mobile/ios/` | ~80 MB+ | `npx expo run:android` or `npx expo prebuild` (generated from `app.json`) |
+| `mobile/.expo/`, `expo-env.d.ts`, Metro cache | small | `npx expo start` |
+| `*.apk`, `*.aab`, `*.ipa` | varies | a build; share builds through EAS or releases, not git |
+| Python caches, `.venv/`, `staticfiles/`, coverage | small | Docker builds the backend; `collectstatic` runs in the image |
+| `.env`, signing keys, `google-services.json`, Firebase service account | n/a | copy `.env.example`; secrets come from the environment |
+
+Change native settings in `app.json` (or a config plugin), never by editing
+`mobile/android/` by hand: the folder is regenerated and edits there are lost.
+`package-lock.json` *is* committed, because CI and `npm ci` depend on it.
 
 ## Sync protocol in one paragraph
 

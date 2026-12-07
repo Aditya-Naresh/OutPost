@@ -1,0 +1,52 @@
+# Mobile-only rules. The root .gitignore covers the whole repo; this file keeps the
+# app clean even if mobile/ is used on its own.
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# generated native folders (npx expo prebuild / npx expo run:android)
+/ios
+/android
+.kotlin/
+.gradle/
+.cxx/
+*.orig.*
+
+# build outputs
+*.apk
+*.aab
+*.ipa
+
+# signing material and secrets
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+.env*.local
+
+# Metro
+.metro-health-check*
+
+# debug and test output
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+coverage/
+
+# typescript
+*.tsbuildinfo
+
+# OS and personal settings
+.DS_Store
+.claude/settings.local.json

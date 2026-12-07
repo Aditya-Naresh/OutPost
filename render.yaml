@@ -1,0 +1,49 @@
+# Render Blueprint for the DEMO only (free plans). Not a production target.
+# Free-plan limits: web service sleeps after 15 min idle, Postgres expires after 30 days,
+# no Celery worker/beat, no one-off jobs. Migrations and the idempotent seed run at start.
+# Unverified until the Sprint 1 gates run: PostGIS on free Postgres, WebSockets through
+# Render's proxy, Key Value reachability. See docs/demo-runbook.md.
+services:
+  - type: web
+    name: outpost-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health/
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: outpost-demo-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: outpost-demo-kv
+          property: connectionString
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: SEED_DEMO
+        value: "1"
+      - key: FCM_ENABLED
+        value: "false"
+      - key: SENTRY_DSN
+        sync: false
+
+  - type: keyvalue
+    name: outpost-demo-kv
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: outpost-demo-db
+    plan: free
+    databaseName: outpost
